@@ -10,10 +10,6 @@ import {admin} from './admin.js';
 import {profile} from './profile.js';
 const app=express();app.disable('x-powered-by');app.use(cors({origin,credentials:true}));
 app.post('/api/payments/webhook',express.raw({type:'application/json'}),webhook);
-app.post('/api/auth/sign-up/email',express.json(),(req,res,next)=>{
- if(!/[A-Z]/.test(req.body.password||'')||!/[a-z]/.test(req.body.password||''))return res.status(400).json({message:'Include uppercase and lowercase letters'});
- req.body.role=req.body.role==='technician'?'technician':'customer';next();
-});
 app.all('/api/auth/*splat',toNodeHandler(auth));
 app.use(express.json({limit:'6mb'}));
 app.get('/api/health',(req,res)=>res.json({ok:true}));

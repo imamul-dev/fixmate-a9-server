@@ -1,3 +1,4 @@
+import {createAuthMiddleware,APIError} from 'better-auth/api';
 import {betterAuth} from 'better-auth';
 import {mongodbAdapter} from '@better-auth/mongo-adapter';
 import {fromNodeHeaders} from 'better-auth/node';
@@ -8,6 +9,9 @@ export const auth=betterAuth({
   baseURL:origin,secret:process.env.BETTER_AUTH_SECRET,trustedOrigins:[origin],
   database:mongodbAdapter(db),emailAndPassword:{enabled:true,minPasswordLength:6},
   user:{additionalFields:{role:{type:'string',required:false,defaultValue:'customer'},...Object.fromEntries(['phone','area','bio'].map(k=>[k,{type:'string',required:false}]))}},
+  hooks:{before:createAuthMiddleware(async ctx=>{
+    if(ctx.path==='/sign-up/email'&&(!/[A-Z]/.test(ctx.body?.password||'')||!/[a-z]/.test(ctx.body?.password||'')))throw new APIError('BAD_REQUEST',{message:'Include uppercase and lowercase letters'});
+  })},
   databaseHooks:{user:{create:{before:async user=>({data:{...user,role:user.role==='technician'?'technician':'customer'}})}}},
   disabledPaths:['/update-user','/change-email','/delete-user']
 });
