@@ -1,0 +1,23 @@
+import express from 'express';
+import cors from 'cors';
+import {toNodeHandler} from 'better-auth/node';
+import {auth,origin,token} from './auth.js';
+import {indexes,mongo} from './db.js';
+import {billing,webhook} from './payments.js';
+import {listings} from './services.js';
+import {jobs} from './bookings.js';
+import {admin} from './admin.js';
+import {profile} from './profile.js';
+const app=express();app.disable('x-powered-by');app.use(cors({origin,credentials:true}));
+app.post('/api/payments/webhook',express.raw({type:'application/json'}),webhook);
+app.post('/api/auth/sign-up/email',express.json(),(req,res,next)=>{
+ if(!/[A-Z]/.test(req.body.password||'')||!/[a-z]/.test(req.body.password||''))return res.status(400).json({message:'Include uppercase and lowercase letters'});
+ req.body.role=req.body.role==='technician'?'technician':'customer';next();
+});
+app.all('/api/auth/*splat',toNodeHandler(auth));
+app.use(express.json({limit:'6mb'}));
+app.get('/api/health',(req,res)=>res.json({ok:true}));
+app.get('/api/token',token);app.use('/api/users',profile);app.use('/api/services',listings);app.use('/api/bookings',jobs);app.use('/api/admin',admin);app.use('/api/payments',billing);
+app.use((req,res)=>res.status(404).json({message:'Route not found'}));
+app.use((error,req,res,next)=>{const status=Number(error.status)||500;if(status>=500)console.error(error.name,error.code||status);res.status(status).json({message:status>=500?'Service temporarily unavailable':error.message});});
+await mongo.connect();await indexes();app.listen(process.env.PORT||4000,'0.0.0.0');
