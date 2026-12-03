@@ -1,12 +1,12 @@
 import {betterAuth} from 'better-auth';
-import {mongoAdapter} from '@better-auth/mongo-adapter';
+import {mongodbAdapter} from '@better-auth/mongo-adapter';
 import {fromNodeHeaders} from 'better-auth/node';
 import jwt from 'jsonwebtoken';
 import {db,users,id,fail} from './db.js';
 export const origin=new URL(process.env.PUBLIC_ORIGIN).origin;
 export const auth=betterAuth({
   baseURL:origin,secret:process.env.BETTER_AUTH_SECRET,trustedOrigins:[origin],
-  database:mongoAdapter(db),emailAndPassword:{enabled:true,minPasswordLength:6},
+  database:mongodbAdapter(db),emailAndPassword:{enabled:true,minPasswordLength:6},
   user:{additionalFields:{role:{type:'string',required:false,defaultValue:'customer'},...Object.fromEntries(['phone','area','bio'].map(k=>[k,{type:'string',required:false}]))}},
   databaseHooks:{user:{create:{before:async user=>({data:{...user,role:user.role==='technician'?'technician':'customer'}})}}},
   disabledPaths:['/update-user','/change-email','/delete-user']
