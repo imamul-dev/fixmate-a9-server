@@ -1,0 +1,23 @@
+{
+  "name": "fixmate-server",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "seed": "node --env-file-if-exists=.env src/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "better-auth": "1.7.29",
+    "@better-auth/mongo-adapter": "1.7.29",
+    "mongodb": "^7.0.0",
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "stripe": "^20.0.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
